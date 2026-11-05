@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Início | EsToDoList{% endblock %}
+
+{% block content %}
+<section class="flex flex-col items-center">
+    <form method="post" action="/login">
+        <label class="text-pink-100 ">Faça seu login: </label>
+        {% if msgerro %}
+        <p style="color: white;">{{msgerro}}</p>
+        {% endif %}
+        <br>
+        <input class="text-pink-600" type="email" name="email" placeholder="Digite seu e-mail..." required>
+        <br>
+        <input class="text-pink-600" type="password" name="senha" placeholder="Digite sua senha..." required>
+        <br><br>
+        <button class="text-pink-100 " type="submit">Acessar</button>
+
+    </form>
+</section>
+<h1 class="text-pink-100">Login | EsToDoList</h1>
+
+
+{% endblock %}
