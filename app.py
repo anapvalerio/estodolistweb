@@ -1,24 +1,30 @@
 from flask import Flask, render_template, request, session, redirect
+from database import consultar_tarefas
 
 app = Flask(__name__)
 app.secret_key = "palavramágica"
 
 # dados de acesso do ADMIN
-ADMIN_EMAIL = "ana.valerio120509@gmail.com"
-ADMIN_SENHA = '123456'
+ADMIN_EMAIL = "ana.valerio.senai@gmail.com"
+ADMIN_SENHA = "123456"
+
 
 # -------------------------------------------------
-@app.route("/") # a barra vazia significa que é a página inicial (HomePage)
-def home(): # chama a função 
+@app.route("/")  # a barra vazia significa que é a página inicial (HomePage)
+def home():  # chama a função
     # se o usuário não estiver logado, mande para a página de login
     if not "login" in session:
-        return redirect ("/login")
+        return redirect("/login")
 
-    # usuário logado
-    return render_template("index.html")
+    # usuário logado vai para a página inicial
+    tarefas = consultar_tarefas()
+    return render_template("index.html", tarefas=tarefas)
+
+
+# tarefas = tarefas --->  variável que temos dentro do back-end. ao jogá-la no index, temos que passar outra variável, que é a mesam que escolhemos. O segundo nome deve ser o mesmo que já está sendo usado no back-end, enquanto o primeiro é o que ficará no HTML
 # -------------------------------------------------
 # rota de login -----------------------------------
-@app.route("/login", methods=["GET","POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
     if "login" in session:
         return redirect("/")
@@ -27,14 +33,20 @@ def login():
         return render_template("login.html")
 
     # POST
-    email = request.form.get("email") # pegando o e-mail que estava no form HTML
-    senha = request.form.get("senha") # pegando a senha que estava no form HTML (informação no atributo "name")
+    email = request.form.get("email")  # pegando o e-mail que estava no form HTML
+    senha = request.form.get(
+        "senha"
+    )  # pegando a senha que estava no form HTML (informação no atributo "name")
 
     if email == ADMIN_EMAIL and senha == ADMIN_SENHA:
-        session["login"] = True # cria a sessão Login
-        return redirect("/") # redireciona para a página inicial
+        session["login"] = True  # cria a sessão Login
+        return redirect("/")  # redireciona para a página inicial
     else:
-        return render_template("login.html", msgerro = "E-mail ou senha estão incorretos.")
+        return render_template(
+            "login.html", msgerro="E-mail ou senha estão incorretos."
+        )
+
+
 # -------------------------------------------------
 # Rota de Logout ----------------------------------
 @app.route("/logout")
@@ -42,6 +54,8 @@ def logout():
     session.clear()
     return redirect("/login")
     # só "apagar" a lista sessão para poder retornar à página de login
+
+
 # -------------------------------------------------
 # Tratemento de erro — Código 404 -----------------
 @app.errorhandler(404)
@@ -49,25 +63,7 @@ def not_found(erro):
     return render_template("erro404.html")
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-if __name__ == "__main__": # esse é o arquivo principal? (main)
-    app.run(debug=True, port=5000) 
-    # debug ajuda a encontrar erros 
-    # o host='0.0.0.0' torna o IP público 
-
+if __name__ == "__main__":  # esse é o arquivo principal? (main)
+    app.run(debug=True, port=5000)
+    # debug ajuda a encontrar erros
+    # o host='0.0.0.0' torna o IP público
