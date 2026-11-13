@@ -2,10 +2,11 @@
 {% block title %}Login | EsToDoList{% endblock %}
 
 {% block content %}
-  <main class="max-w-sm mx-auto px-4 py-10 ">
+  <main class="flex items-center justify-center flex-col gap-10 min-h-[80vh] px-4">
     <form action="/login" method="post"
-          class="bg-white rounded-xl shadow p-6 space-y-4">
-      <h2 class="text-xl font-bold">Entre com suas credenciais</h2>
+          class="w-full max-w-md bg-white rounded-xl shadow p-6 space-y-4">
+          
+      <h2 class="text-xl font-bold text-center">Entre com suas credenciais</h2>
 
       {% if msgerro %}
         <p class="bg-red-100 text-red-700 rounded-lg px-3 py-2">{{ msgerro }}</p>

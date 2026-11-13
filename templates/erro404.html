@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css' )}}">
+    <script src="https://cdn.tailwindcss.com"></script>
     <title>Página não encontrada — EsToDoLis</title>
     <style>
         body {
@@ -14,9 +16,13 @@
     </style>
 </head>
 
-<body>
-    <img src="{{ url_for('static', filename='img/erro404.png' )}}">
-    <a href="/">Voltar à página inicial</a>
+<body class="bg-pink-100">
+    <main class="flex flex-col justify-center items-center">
+        <img src="/static/img/erro.png">
+    <h1 class="text-pink-600 font-bold text-5xl"> ERROR: 404</h1>
+    <a class="text-pink-600 font-bold" href="/">Voltar à página inicial</a>
+    </main>
+    
 </body>
 
 </html>
