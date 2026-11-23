@@ -1,4 +1,6 @@
 CREATE DATABASE estodolist;
+USE estodolist;
+
 CREATE TABLE tarefa (
 	idTarefa INT PRIMARY KEY AUTO_INCREMENT,
 	nomeTarefa VARCHAR(30) NOT NULL,
