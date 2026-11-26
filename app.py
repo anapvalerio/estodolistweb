@@ -22,9 +22,9 @@ def home():  # chama a função
     tarefas = consultar_tarefas()
     return render_template("index.html", tarefas=tarefas)
 
-
 # tarefas = tarefas --->  variável que temos dentro do back-end. ao jogá-la no index, temos que passar outra variável, que é a mesam que escolhemos. O segundo nome deve ser o mesmo que já está sendo usado no back-end, enquanto o primeiro é o que ficará no HTML
 # -------------------------------------------------
+
 # rota de login -----------------------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -33,7 +33,7 @@ def login():
 
     if request.method == "GET":
         return render_template("login.html")
-
+    
     # POST
     email = request.form.get("email")  # pegando o e-mail que estava no form HTML
     senha = request.form.get(
@@ -47,18 +47,38 @@ def login():
         return render_template(
             "login.html", msgerro="E-mail ou senha estão incorretos."
         )
-
-
 # -------------------------------------------------
+
+# Validar tarefa ----------------------------------
+def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
+    erros = []
+    if len(nome) < 5 or len(nome) > 30 or nome.isdigit():
+        erros.append("Nome: de 5 a 30 caracteres, não só números.")
+    if len(descricao) > 100:
+        erros.append("Descrição: no máximo 100 caracteres.")
+    if len(categoria) < 5 or len(categoria) > 30 or categoria.isdigit():
+        erros.append("Categoria: de 5 a 30 caracteres, não só números.")
+    if prioridade not in ("ALTA", "MEDIA", "BAIXA"):
+        erros.append("Prioridade inválida.")
+
+    try:
+        data = date.fromisoformat(prazo)
+        if data < date.today():
+            erros.append("Prazo: a data não pode ser no passado.")
+    except ValueError:
+        erros.append("Prazo: informe uma data válida.")
+    return erros
+    # validar o prazo aqui
+# -------------------------------------------------
+
 # Rota de Logout ----------------------------------
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect("/login")
     # só "apagar" a lista sessão para poder retornar à página de login
-
-
 # -------------------------------------------------
+
 # Rota de Formulário ------------------------------
 @app.route("/adicionar", methods=["GET", "POST"])
 def adicionar():
@@ -72,7 +92,9 @@ def adicionar():
     data_prazo = request.form.get("data_prazo", "").strip()
     prioridade = request.form.get("prioridade", "").strip()
 
-    # validar os campos aqui
+    erros = validar_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade)
+    if erros:
+        return render_template("formulario.html", categorias=CATEGORIAS, dados=request.form, erros=erros)
     if inserir_tarefa(nome_tarefa, descricao, categoria, data_prazo, prioridade):
         flash("Tarefa adicionada com sucesso!")
     else:
@@ -80,12 +102,11 @@ def adicionar():
     return redirect("/")
 # -------------------------------------------------
 
-
 # Tratemento de erro — Código 404 -----------------
 @app.errorhandler(404)
 def not_found(erro):
     return render_template("erro404.html")
-
+# -------------------------------------------------
 
 if __name__ == "__main__":  # esse é o arquivo principal? (main)
     app.run(debug=True, port=5000)
