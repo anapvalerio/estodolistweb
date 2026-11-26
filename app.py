@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Flask, render_template, request, session, redirect, flash
-from database import consultar_tarefas, inserir_tarefa
+from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, apagar_tarefa)
 
 CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
 app = Flask(__name__)
@@ -102,13 +102,37 @@ def adicionar():
     return redirect("/")
 # -------------------------------------------------
 
-# Tratemento de erro — Código 404 -----------------
-@app.errorhandler(404)
-def not_found(erro):
-    return render_template("erro404.html")
-# -------------------------------------------------
+@app.route("/concluir/<int:idtarefa>", methods=["POST"])
+def concluir(idtarefa):
+    tarefa = buscar_tarefa(idtarefa)
+    if tarefa is None or tarefa["status"] == "Concluída":
+        flash("Não há o que concluir nessa tarefa.")
+    elif concluir_tarefa(idtarefa):
+        flash("Tarefa concluída. Bom trabalho!")
+    else:
+        flash("Não foi possível concluir a tarefa.")
+    return redirect("/")
+
+@app.route("/excluir/<int:idtarefa>", methods=["GET", "POST"])
+def excluir(idtarefa):
+    tarefa = buscar_tarefa(idtarefa)
+    if tarefa is None:
+        flash("Tarefa não encontrada.")
+        return redirect("/")
+    if request.method == "GET":
+        return render_template("confirmar_exclusao.html", tarefa=tarefa)
+    apagar_tarefa(idtarefa)
+    flash("Tarefa excluída.")
+    return redirect("/")
 
 if __name__ == "__main__":  # esse é o arquivo principal? (main)
     app.run(debug=True, port=5000)
     # debug ajuda a encontrar erros
     # o host='0.0.0.0' torna o IP público
+
+
+# Tratemento de erro — Código 404 -----------------
+@app.errorhandler(404)
+def not_found(erro):
+    return render_template("erro404.html")
+# -------------------------------------------------
