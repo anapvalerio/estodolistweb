@@ -2,8 +2,15 @@
 {% block title %}Tarefa | EsToDoList{% endblock %}
 {% block content %}
     <main class="max-w-xl mx-auto px-4 py-8">
-        <form action="/adicionar" method="post" class="bg-qhite rounded-xl shadow p-6 space-y-4">
-            <h2 class="text-xl font-bold text-pink-600">Nova tarefa</h2>
+        <form method="post" 
+            class="bg-white rounded-xl shadow p-6 space-y-4">
+            <h2 class="text-xl font-bold text-pink-700">
+                {% if "editar" in request.path %}
+                    Editar tarefa
+                {% else %}
+                    Nova Tarefa
+                {% endif %}
+            </h2>
             {% if erros %}
                 <ul class="bg-red-100 text-pink-700 rounded-lg px-4 py-3 space-y-1">
                     {% for erro in erros %}
