@@ -1,6 +1,6 @@
 from datetime import date
 from flask import Flask, render_template, request, session, redirect, flash
-from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa)
+from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, alterar_tarefa, apagar_tarefa, reabrir_tarefa)
 
 CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
 app = Flask(__name__)
@@ -153,6 +153,17 @@ def editar(idtarefa):
         flash("Tarefa atualizada.")
     else:
         flash("Não foi possível atualizar a tarefa.")
+    return redirect("/")
+
+@app.route('/reabrir/<int:idtarefa>', methods=["POST"])
+def reabrir(idtarefa):
+    tarefa = reabrir_tarefa(idtarefa)
+
+    if not tarefa:
+        flash("Tarefa não encontrada.")
+        return redirect("/")
+
+    flash("Tarefa reaberta.")
     return redirect("/")
 
 @app.before_request
