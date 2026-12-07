@@ -1,15 +1,17 @@
-import mysql.connector
-from mysql.connector import Error
+import os # Lê a variável de ambiente com o endereço do banco
+import psycopg # Biblioteca nova
+from psycopg import Error # Tipo de erro que o banco levanta 
+from psycopg.rows import dict_row # Faz cada linha chegar como dicionário
 
 def conectar():
     try:
-        conexao = mysql.connector.connect(
-        host="localhost",     # Endereço
-        user="root",          # Usuário
-        password="senai",     # Senha
-        database="estodolist" # Database criado
+        conexao = psycopg.connect(
+            os.environ["DATABASE_URL"],
+            row_factory=dict_row, # Entrega cada linha como dicionário
+            prepare_threshold=None, # Exigência do pooler do Supabase 
+            connect_timeout=10, # Faz o site desistir depois de 10
         )
-        cursor =  conexao.cursor(dictionary=True) # Devolve no formato Dict
+        cursor = conexao.cursor()
         # Retorna duas informações: Conexão e cursor
         return conexao, cursor
     
